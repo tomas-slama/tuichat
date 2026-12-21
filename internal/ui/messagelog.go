@@ -71,7 +71,13 @@ func renderEntry(theme Theme, e store.LogEntry, allEntries []store.LogEntry, wid
 		return ""
 	}
 
-	main := tsPart + rolePart + sep + body
+	header := tsPart + rolePart + sep
+	bodyWidth := width - lipgloss.Width(header)
+	if bodyWidth < 10 {
+		bodyWidth = 10
+	}
+	wrapped := lipgloss.NewStyle().Width(bodyWidth).Render(body)
+	main := lipgloss.JoinHorizontal(lipgloss.Top, header, wrapped)
 
 	if e.ReplyTo != "" {
 		if q := findEntryByID(allEntries, e.ReplyTo); q != nil {
@@ -115,7 +121,6 @@ func renderEntry(theme Theme, e store.LogEntry, allEntries []store.LogEntry, wid
 		main += "\n" + bStyle.Render("  └─ ") + strings.Join(parts, " ")
 	}
 
-	_ = width // not used for hard-wrapping yet; terminal handles soft wrap
 	return main
 }
 
