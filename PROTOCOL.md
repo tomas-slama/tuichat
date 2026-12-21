@@ -87,6 +87,17 @@ result: { id: string; timestamp: string /* ISO 8601 */ }
 ```
 If `spaceId` does not exist, tuichat creates the chat automatically.
 
+### `displayMessage`
+
+Interactive mode only. Append a message without emitting a user input event.
+Send history in chronological order. IDs already in the chat's scrollback
+are ignored, including IDs originally received in a local `message` event.
+
+```ts
+params: { spaceId: string; id: string; role: "user" | "agent"; timestamp: string /* RFC3339 */; content: Content; replyTo?: string }
+result: null
+```
+
 ### `startTyping`
 Request. Show the typing indicator in a chat.
 ```ts

@@ -2,7 +2,10 @@
 // over TCP with its adapter. See PROTOCOL.md for the wire contract.
 package protocol
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"time"
+)
 
 const Version = "1"
 
@@ -50,6 +53,14 @@ type ServerInfo struct {
 type SendParams struct {
 	SpaceID string  `json:"spaceId"`
 	Content Content `json:"content"`
+}
+
+type DisplayMessageParams struct {
+	SendParams
+	ID        string    `json:"id"`
+	Role      string    `json:"role"`
+	Timestamp time.Time `json:"timestamp"`
+	ReplyTo   string    `json:"replyTo,omitempty"`
 }
 
 type TypingParams struct {

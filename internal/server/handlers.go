@@ -51,6 +51,25 @@ func (s *Server) HandleRequest(method string, raw json.RawMessage) (any, error) 
 			},
 		}, nil
 
+	case "displayMessage":
+		var p protocol.DisplayMessageParams
+		if err := json.Unmarshal(raw, &p); err != nil {
+			return nil, err
+		}
+		role := store.Role(p.Role)
+		if role != store.RoleUser && role != store.RoleAgent {
+			return nil, errors.New("displayMessage requires user or agent role")
+		}
+		if p.ID == "" || p.SpaceID == "" || p.Timestamp.IsZero() || p.Content.Type == "" {
+			return nil, errors.New("displayMessage requires id, spaceId, timestamp and content")
+		}
+		path := resolveAttachmentPath(p.Content)
+		s.Store.DisplayMessage(p.SpaceID, store.LogEntry{
+			ID: p.ID, Role: role, Timestamp: p.Timestamp.Local(), Content: resolveContent(p.Content, path), ReplyTo: p.ReplyTo, AttachmentPath: path,
+		})
+		s.notifyStoreChanged()
+		return nil, nil
+
 	case "send":
 		var p protocol.SendParams
 		if err := json.Unmarshal(raw, &p); err != nil {

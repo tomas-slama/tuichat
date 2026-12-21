@@ -452,6 +452,24 @@ func (s *Store) appendLocked(chatID string, role Role, content protocol.Content,
 		ReplyTo:        replyTo,
 		AttachmentPath: attachmentPath,
 	}
+	appendEntry(c, entry)
+	return entry.ID
+}
+
+func (s *Store) DisplayMessage(chatID string, entry LogEntry) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.ensureChatLocked(chatID)
+	c := s.chats[chatID]
+	for _, existing := range c.Entries {
+		if existing.ID == entry.ID {
+			return
+		}
+	}
+	appendEntry(c, entry)
+}
+
+func appendEntry(c *ChatState, entry LogEntry) {
 	c.Entries = append(c.Entries, entry)
 	if len(c.Entries) > ScrollbackCap {
 		over := len(c.Entries) - ScrollbackCap
@@ -459,7 +477,6 @@ func (s *Store) appendLocked(chatID string, role Role, content protocol.Content,
 		c.DroppedCount += over
 	}
 	c.LastActivityAt = entry.Timestamp
-	return entry.ID
 }
 
 func (s *Store) generateIDLocked() string {
